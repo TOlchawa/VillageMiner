@@ -2,21 +2,13 @@ package com.memoritta.villageminer.controller;
 
 import com.memoritta.villageminer.VillageMinerPlugin;
 import com.memoritta.villageminer.util.VillageMinerUtils;
-import net.minecraft.server.level.EntityPlayer;
-import net.minecraft.world.entity.EntityLiving;
 import org.bukkit.Location;
-import org.bukkit.craftbukkit.v1_20_R3.entity.CraftPlayer;
-import org.bukkit.craftbukkit.v1_20_R3.entity.CraftVillager;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
-import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
-
-import static org.bukkit.event.entity.EntityTargetEvent.TargetReason.FOLLOW_LEADER;
-import static org.bukkit.event.entity.EntityTargetEvent.TargetReason.FORGOT_TARGET;
 
 public class VillageMinerController extends BukkitRunnable implements VillageMinerListener {
 
@@ -71,36 +63,23 @@ public class VillageMinerController extends BukkitRunnable implements VillageMin
 
 
     public void followOwner(Player owner) {
-        String playerName = owner.getName();
-        villageMinerPlugin.getLogger().info("killing all miners for: " + playerName);
+        String playerUniqueId = owner.getUniqueId().toString();
         miners.forEach(miner -> {
             String minerOwnerUniqueId = miner.getPersistentDataContainer().get(VillageMinerPlugin.ownerMinerAttributeKey, PersistentDataType.STRING);
-            villageMinerPlugin.getLogger().info("minerOwnerUniqueId: " + minerOwnerUniqueId);
-            if (minerOwnerUniqueId == null || playerName.equalsIgnoreCase(minerOwnerUniqueId)) {
-                if (miner instanceof CraftVillager && owner instanceof CraftPlayer) {
-                    villageMinerPlugin.getLogger().info("execute follow");
-                    CraftVillager craftVillager = (CraftVillager) miner;
-                    EntityPlayer entityPlayer = ((CraftPlayer) owner).getHandle();
-                    craftVillager.getHandle().setTarget(entityPlayer, FOLLOW_LEADER, true);
-                    miner.getPersistentDataContainer().set(VillageMinerPlugin.modeAttributeKey, PersistentDataType.STRING, FOLLOW_MODE);
-                }
+            if (minerOwnerUniqueId == null || playerUniqueId.equalsIgnoreCase(minerOwnerUniqueId)) {
+                miner.setTarget(owner);
+                miner.getPersistentDataContainer().set(VillageMinerPlugin.modeAttributeKey, PersistentDataType.STRING, FOLLOW_MODE);
             }
         });
     }
 
     public void unfollowOwner(Player owner) {
-        String playerName = owner.getName();
-        villageMinerPlugin.getLogger().info("killing all miners for: " + playerName);
+        String playerUniqueId = owner.getUniqueId().toString();
         miners.forEach(miner -> {
             String minerOwnerUniqueId = miner.getPersistentDataContainer().get(VillageMinerPlugin.ownerMinerAttributeKey, PersistentDataType.STRING);
-            villageMinerPlugin.getLogger().info("minerOwnerUniqueId: " + minerOwnerUniqueId);
-            if (minerOwnerUniqueId == null || playerName.equalsIgnoreCase(minerOwnerUniqueId)) {
-                if (miner instanceof CraftVillager && owner instanceof CraftPlayer) {
-                    villageMinerPlugin.getLogger().info("execute unfollow");
-                    CraftVillager craftVillager = (CraftVillager) miner;
-                    craftVillager.getHandle().setTarget(null, FOLLOW_LEADER, true);
-                    miner.getPersistentDataContainer().set(VillageMinerPlugin.modeAttributeKey, PersistentDataType.STRING, "WORK");
-                }
+            if (minerOwnerUniqueId == null || playerUniqueId.equalsIgnoreCase(minerOwnerUniqueId)) {
+                miner.setTarget(null);
+                miner.getPersistentDataContainer().set(VillageMinerPlugin.modeAttributeKey, PersistentDataType.STRING, "WORK");
             }
         });
     }
